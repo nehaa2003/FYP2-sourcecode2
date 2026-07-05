@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blockchain Alert Details</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-card">
+
+    <h1>Blockchain Tampering Details</h1>
+
+    <p><strong>Batch ID:</strong> {{ alert.batch_id }}</p>
+    <p><strong>Reason:</strong> {{ alert.reason }}</p>
+    <p><strong>Database Hash:</strong> {{ alert.db_hash }}</p>
+    <p><strong>Blockchain Hash:</strong> {{ alert.blockchain_hash }}</p>
+    <p><strong>Status:</strong> {{ alert.status }}</p>
+    <p><strong>Detected At:</strong> {{ alert.created_at }}</p>
+
+    {% if alert.status == 'Unresolved' %}
+    <form method="POST" action="/restore_batch/{{ alert.batch_id }}">
+        <button type="submit" class="action-btn">
+            Restore Now
+        </button>
+    </form>
+    {% endif %}
+
+    <br>
+
+    <a href="/blockchain_audit" class="action-btn">
+        Back to Blockchain Audit
+    </a>
+
+</div>
+
+</main>
+
+</div>
+
+</body>
+</html>

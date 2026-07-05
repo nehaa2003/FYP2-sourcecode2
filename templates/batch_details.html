@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FLISHY Traceability</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="consumer-page">
+
+    <div class="consumer-header">
+        <h1>FLISHY Seafood Traceability</h1>
+        <p>Consumer verification page for seafood batch authenticity and supply chain transparency</p>
+    </div>
+
+    <div class="details-grid top-details-grid">
+
+        <div class="page-card">
+            <h2>Batch Information</h2>
+            <p><strong>Batch ID:</strong> {{ batch[1] }}</p>
+            <p><strong>Fish Type:</strong> {{ batch[2] }}</p>
+            <p><strong>Catch Date:</strong> {{ batch[3] }}</p>
+            <p><strong>Location:</strong> {{ batch[4] }}</p>
+            <p><strong>Quantity:</strong> {{ batch[5] }}</p>
+            <p><strong>Fishing Vessel:</strong> {{ batch[11] }}</p>
+            <p><strong>Catch Method:</strong> {{ batch[12] }}</p>
+            <p><strong>Fish Condition:</strong> {{ batch[14] }}</p>
+            
+            <img src="/{{ batch[13] }}"
+            style="width:250px;
+            margin-top:10px;
+            border-radius:15px;
+            border:2px solid #0F969C;">
+            <p>
+                <strong>Status:</strong>
+                {% if batch[6] == "Caught" %}
+                    <span class="badge caught">Caught</span>
+                {% elif batch[6] == "Processing" %}
+                    <span class="badge processing">Processing</span>
+                {% elif batch[6] == "In Transit" %}
+                    <span class="badge transit">In Transit</span>
+                {% elif batch[6] == "Delivered" %}
+                    <span class="badge delivered">Delivered</span>
+                {% endif %}
+            </p>
+            
+        </div>
+
+<div class="page-card" style="margin-top:25px;">
+
+    <h2>Supply Chain Progress</h2>
+
+    <div class="vertical-timeline">
+
+        <div class="vertical-step {% if batch[6] in ['Caught','Handed to Processor','Processing','In Transit','Received at Retailer','Sold'] %}active{% endif %}">
+            <div class="circle"></div>
+            <div class="step-content">
+                <h4>Fisherman</h4>
+                <p>Caught</p>
+            </div>
+        </div>
+
+        <div class="vertical-step {% if batch[6] in ['Handed to Processor','Processing','In Transit','Received at Retailer','Sold'] %}active{% endif %}">
+    <div class="circle"></div>
+    <div class="step-content">
+        <h4>Processor</h4>
+        <p>Processing</p>
+    </div>
+</div>
+
+        <div class="vertical-step {% if batch[6] in ['In Transit','Received at Retailer','Sold'] %}active{% endif %}">
+            <div class="circle"></div>
+            <div class="step-content">
+                <h4>Transporter</h4>
+                <p>In Transit</p>
+            </div>
+        </div>
+
+        <div class="vertical-step {% if batch[6] in ['Received at Retailer','Sold'] %}active{% endif %}">
+            <div class="circle"></div>
+            <div class="step-content">
+                <h4>Retailer</h4>
+                <p>Received at Retailer</p>
+            </div>
+        </div>
+
+        <div class="vertical-step {% if batch[6] == 'Sold' %}active{% endif %}">
+    <div class="circle"></div>
+    <div class="step-content">
+        <h4>Customer</h4>
+        <p>Delivered</p>
+    </div>
+</div>
+
+    </div>
+
+</div>
+
+    </div>
+
+    <div class="page-card" style="margin-top: 25px;">
+        <h2>Batch History / Audit Trail</h2>
+
+        <input type="text" id="historySearch" class="search-bar" placeholder="Search history...">
+
+<select id="historyFilter" class="search-bar">
+    <option value="">All Actions</option>
+    <option value="batch created">Batch Created</option>
+    <option value="status updated">Status Updated</option>
+</select>
+
+        <table class="trace-table">
+            <tr>
+                <th>Action</th>
+                <th>Old Status</th>
+                <th>New Status</th>
+                <th>Changed By</th>
+                <th>Changed At</th>
+            </tr>
+
+            {% for item in history %}
+<tr class="history-row">
+
+<td>
+
+{% if item[0] == "Batch Created" %}
+
+
+{{ item[0] }}
+
+
+{% elif item[0] == "Status Updated" %}
+
+<span class="audit-updated">
+{{ item[0] }}
+</span>
+
+{% else %}
+
+{{ item[0] }}
+
+{% endif %}
+
+</td>
+
+<td>{{ item[1] }}</td>
+
+<td>
+
+{% if item[2] == "Caught" %}
+<span>{{ item[2] }}</span>
+
+{% elif item[2] == "Processing" %}
+<span>{{ item[2] }}</span>
+
+{% elif item[2] == "In Transit" %}
+<span>{{ item[2] }}</span>
+
+{% elif item[2] == "Delivered" %}
+<span>{{ item[2] }}</span>
+
+{% else %}
+{{ item[2] }}
+{% endif %}
+
+</td>
+
+<td>{{ item[3] }}</td>
+
+<td>{{ item[4] }}</td>
+
+</tr>
+{% endfor %}
+        </table>
+    </div>
+
+    <div class="consumer-actions">
+        {% if session.get('role') == 'Admin' %}
+<div class="consumer-actions">
+    <a href="/tamper/{{ batch[1] }}" class="danger-btn">⚠️ Simulate Tampering</a>
+    <a href="/recalculate_hash/{{ batch[1] }}" class="safe-btn">🔄 Recalculate Hash</a>
+</div>
+{% endif %}
+    </div>
+
+</div>
+
+
+
+<script>
+function filterHistory() {
+    let searchInput = document.getElementById("historySearch").value.toLowerCase();
+    let actionFilter = document.getElementById("historyFilter").value.toLowerCase();
+    let rows = document.querySelectorAll(".history-row");
+
+    rows.forEach(row => {
+        let rowText = row.textContent.toLowerCase();
+        let actionText = row.cells[0].textContent.toLowerCase();
+
+        let matchesSearch = rowText.includes(searchInput);
+        let matchesAction = actionFilter === "" || actionText.includes(actionFilter);
+
+        if (matchesSearch && matchesAction) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+
+document.getElementById("historySearch").addEventListener("keyup", filterHistory);
+document.getElementById("historyFilter").addEventListener("change", filterHistory);
+</script>
+
+</main>
+</div>
+
+</body>
+</html>

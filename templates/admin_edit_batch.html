@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Batch</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Edit Fish Batch</h1>
+    <p>Admin can update batch details if correction is required</p>
+</div>
+
+<div class="page-card">
+
+<form method="POST">
+
+    <label>Batch ID</label>
+    <input type="text"
+           class="search-bar"
+           value="{{ batch.batch_id }}"
+           readonly>
+
+    <label>Fish Type</label>
+    <input type="text"
+           name="fish_type"
+           class="search-bar"
+           value="{{ batch.fish_type }}"
+           required>
+
+    <label>Catch Date</label>
+    <input type="date"
+           name="catch_date"
+           class="search-bar"
+           value="{{ batch.catch_date }}"
+           required>
+
+    <label>Catch Location</label>
+    <input type="text"
+           name="catch_location"
+           class="search-bar"
+           value="{{ batch.catch_location }}"
+           required>
+
+    <label>Quantity</label>
+    <input type="number"
+           name="quantity"
+           class="search-bar"
+           value="{{ batch.quantity }}"
+           required>
+
+    <label>Status</label>
+    <select name="status" class="search-bar">
+        <option value="Caught" {% if batch.status == 'Caught' %}selected{% endif %}>Caught</option>
+        <option value="Receive Fish Batches" {% if batch.status == 'Receive Fish Batches' %}selected{% endif %}>Receive Fish Batches</option>
+        <option value="Quality Inspection" {% if batch.status == 'Quality Inspection' %}selected{% endif %}>Quality Inspection</option>
+        <option value="Cleaning & Sorting" {% if batch.status == 'Cleaning & Sorting' %}selected{% endif %}>Cleaning & Sorting</option>
+        <option value="Processing" {% if batch.status == 'Processing' %}selected{% endif %}>Processing</option>
+        <option value="Cold Storage" {% if batch.status == 'Cold Storage' %}selected{% endif %}>Cold Storage</option>
+        <option value="Ready for Transport" {% if batch.status == 'Ready for Transport' %}selected{% endif %}>Ready for Transport</option>
+        <option value="Packing & Preparing" {% if batch.status == 'Packing & Preparing' %}selected{% endif %}>Packing & Preparing</option>
+        <option value="Transporting" {% if batch.status == 'Transporting' %}selected{% endif %}>Transporting</option>
+        <option value="Arrival at Distribution Center" {% if batch.status == 'Arrival at Distribution Center' %}selected{% endif %}>Arrival at Distribution Center</option>
+        <option value="Dispatch for Final Delivery" {% if batch.status == 'Dispatch for Final Delivery' %}selected{% endif %}>Dispatch for Final Delivery</option>
+        <option value="Arrival at Retailer" {% if batch.status == 'Arrival at Retailer' %}selected{% endif %}>Arrival at Retailer</option>
+        <option value="Stock for Sale" {% if batch.status == 'Stock for Sale' %}selected{% endif %}>Stock for Sale</option>
+        <option value="Available to Consumer" {% if batch.status == 'Available to Consumer' %}selected{% endif %}>Available to Consumer</option>
+        <option value="Sold / Completed" {% if batch.status == 'Sold / Completed' %}selected{% endif %}>Sold / Completed</option>
+    </select>
+
+    <br><br>
+
+    <button type="submit" class="action-btn">
+        Save Changes
+    </button>
+
+    <a href="/manage_batches" class="delete-btn">
+        Cancel
+    </a>
+
+</form>
+
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

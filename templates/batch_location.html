@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FLISHY Live Location</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+
+
+<body class="location-page">
+
+<div class="location-card">
+
+    <h1>Live Batch Location</h1>
+
+    <p class="location-subtitle">
+        Real-time GPS tracking for seafood batch movement
+    </p>
+
+    <div class="location-info">
+        <p><strong>Batch ID:</strong> {{ batch_id }}</p>
+        <p><strong>Latitude:</strong> <span id="lat">Loading...</span></p>
+        <p><strong>Longitude:</strong> <span id="lng">Loading...</span></p>
+        <p><strong>Last Updated:</strong> <span id="updated">Loading...</span></p>
+    </div>
+
+    <button onclick="startTracking()" class="track-btn">
+Start Live Tracking
+</button>
+
+    <div id="map"></div>
+
+    <a href="{{ url_for('transport_status') }}" class="back-location-btn">
+    Back to Transporter Status
+</a>
+
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let map = L.map('map').setView([3.1390,101.6869],13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
+    maxZoom:19
+}).addTo(map);
+
+/* Store markers for many batches */
+let markers = {};
+
+let deviceId = localStorage.getItem("flishy_device_id");
+
+if(!deviceId){
+    deviceId = crypto.randomUUID();
+    localStorage.setItem("flishy_device_id", deviceId);
+}
+
+let trackingAllowed = false;
+
+function showFlishyPopup(message){
+    document.getElementById("flishyPopupText").innerText = message;
+    document.getElementById("flishyPopup").style.display = "flex";
+}
+
+function closeFlishyPopup(){
+    document.getElementById("flishyPopup").style.display = "none";
+}
+
+function startTracking(){
+    fetch("/start_tracking/{{ batch_id }}",{
+        method:"POST",
+        headers:{
+            "Content-Type":"application/json"
+        },
+        body:JSON.stringify({
+            device_id:deviceId
+        })
+    })
+    .then(response=>response.json())
+    .then(data=>{
+        showFlishyPopup(data.message);
+
+        if(data.status === "success" || data.status === "already"){
+            trackingAllowed = true;
+
+            navigator.geolocation.watchPosition(
+                function(position){
+                    let lat = position.coords.latitude;
+                    let lng = position.coords.longitude;
+
+                    fetch("/update_live_gps/{{ batch_id }}",{
+                        method:"POST",
+                        headers:{
+                            "Content-Type":"application/json"
+                        },
+                        body:JSON.stringify({
+                            latitude:lat,
+                            longitude:lng,
+                            device_id:deviceId
+                        })
+                    });
+
+                    updateLocation();
+                },
+                function(error){
+                    alert("Please allow location permission.");
+                    console.log(error);
+                },
+                {
+                    enableHighAccuracy:true,
+                    timeout:10000,
+                    maximumAge:0
+                }
+            );
+        }
+    });
+}
+
+function updateLocation(){
+    fetch("/api/all_live_gps")
+    .then(response=>response.json())
+    .then(data=>{
+
+        data.forEach(item => {
+            let batchId = item.batch_id;
+            let lat = item.latitude;
+            let lng = item.longitude;
+
+            if(!markers[batchId]){
+                markers[batchId] = L.marker([lat,lng])
+                .addTo(map)
+                .bindPopup(batchId)
+                .bindTooltip(batchId, {
+                    permanent: true,
+                    direction: "top"
+    });
+            } else {
+                markers[batchId].setLatLng([lat,lng]);
+            }
+
+            if(batchId === "{{ batch_id }}"){
+                document.getElementById("lat").innerText = lat.toFixed(6);
+                document.getElementById("lng").innerText = lng.toFixed(6);
+                document.getElementById("updated").innerText = item.updated_at;
+
+                let allMarkers = Object.values(markers);
+                let group = L.featureGroup(allMarkers);
+                map.fitBounds(group.getBounds().pad(0.3));
+            }
+        });
+    });
+}
+
+updateLocation();
+setInterval(updateLocation,5000);
+</script>
+
+<div id="flishyPopup"
+class="flishy-popup"
+onclick="closeFlishyPopup()">
+    <div class="flishy-popup-box">
+        <h2>FLISHY</h2>
+        <p id="flishyPopupText"></p>
+        <button onclick="event.stopPropagation();closeFlishyPopup()">
+OK
+</button>
+    </div>
+</div>
+
+</body>
+</html>

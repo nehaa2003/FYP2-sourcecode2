@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="register-page">
+
+<div class="auth-container">
+
+    <div class="auth-left">
+        <h1>Join FLISHY</h1>
+        <p>Create your account and start tracking seafood supply chains securely.</p>
+    </div>
+
+    <div class="auth-right">
+    <div class="register-box">
+
+        <h2>Register</h2>
+
+        <form method="POST" autocomplete="off">
+
+            <input type="text"
+       name="username"
+       placeholder="Username"
+       autocomplete="new-username"
+       oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')"
+       autocomplete="off"
+       required>
+            <input type="email" name="email" placeholder="Email" autocomplete="new-email" required>
+            <input type="password" name="password" placeholder="Password" autocomplete="new-password" required>
+
+            <select name="role" required>
+                <option value="">Select Role</option>
+                <option value="Fisherman">Fisherman</option>
+                <option value="Processor">Processor</option>
+                <option value="Transporter">Transporter</option>
+                <option value="Retailer">Retailer</option>
+                
+                
+
+            </select>
+
+            <button type="submit" class="bright-btn">Register</button>
+        </form>
+
+        {% if message %}
+        <p class="error-message">{{ message }}</p>
+        {% endif %}
+
+        <p class="switch">Already have an account? <a href="/login">Login</a></p>
+    </div>
+
+</div>
+
+<script>
+window.addEventListener("pageshow", function() {
+    document.querySelectorAll("input").forEach(input => {
+        if (input.type !== "hidden") {
+            input.value = "";
+        }
+    });
+});
+</script>
+
+</body>
+</html>

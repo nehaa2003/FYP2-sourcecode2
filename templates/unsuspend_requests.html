@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Unsuspend Requests</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Unsuspend Requests</h1>
+    <p>Review suspended user requests</p>
+</div>
+
+<div class="page-card user-management-card">
+
+<table class="user-table">
+    <tr>
+        <th>Email</th>
+        <th>Reason</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for request in requests %}
+    <tr>
+        <td>{{ request.email }}</td>
+        <td>{{ request.reason }}</td>
+        <td>{{ request.status }}</td>
+        <td>
+            {% if request.status == 'Pending' %}
+            <form method="POST"
+                  action="/approve_unsuspend/{{ request.id }}"
+                  class="user-action-form">
+
+                <button type="submit" class="action-btn">
+                    Approve
+                </button>
+
+            </form>
+            {% else %}
+                Approved
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Processor Status</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="transport-status-page">
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Processor Status</h1>
+    <p>Update seafood processing progress step by step</p>
+</div>
+
+{% if profile_incomplete %}
+<div class="alert-box danger-alert">
+    ⚠ Please complete your processor profile before starting processing updates.
+</div>
+
+<a href="/profile" class="action-btn complete-profile-btn">
+    Complete Profile First
+</a>
+{% endif %}
+
+<input type="text"
+       id="processorSearch"
+       class="search-bar"
+       placeholder="Search by FLISHY ID..."
+       onkeyup="searchProcessorBatch()">
+
+{% for batch in batches %}
+
+<div class="parcel-card processor-card-search">
+
+    <div class="parcel-header">
+    <h2>{{ batch.batch_id }}</h2>
+    <span>{{ batch.fish_type }}</span>
+
+    {% if batch.handled_by_processor %}
+<p class="handled-by">
+    HANDLED BY {{ batch.handled_by_processor }}
+</p>
+{% endif %}
+
+</div>
+
+    <div class="parcel-timeline">
+
+        {% for step in processor_steps %}
+
+        {% set step_no = loop.index %}
+
+        <div class="parcel-step">
+
+            {% if batch.processor_step >= step_no %}
+                <div class="step-circle completed">✓</div>
+            {% else %}
+                <div class="step-circle"></div>
+            {% endif %}
+
+            <div>
+                <h4>{{ step }}</h4>
+
+                {% if batch.processor_step >= step_no %}
+
+                    <p>Completed</p>
+
+                {% elif batch.processor_step + 1 == step_no %}
+
+                    {% if profile_incomplete %}
+                        <p class="locked-text">Complete profile first</p>
+                    {% else %}
+                        {% if step == 'Ready For Transport' %}
+<form method="POST" action="/ready_for_transport/{{ batch.batch_id }}">
+    <button type="submit" class="action-btn">
+        Mark as Completed
+    </button>
+</form>
+{% else %}
+{% if batch.handled_by_processor
+      and batch.handled_by_processor != current_user %}
+
+<button
+    type="button"
+    class="action-btn locked-btn"
+    disabled>
+    Done
+</button>
+
+{% else %}
+
+<form method="POST" action="/complete_processor_step/{{ batch.batch_id }}">
+    <button type="submit" class="action-btn">
+        Done
+    </button>
+</form>
+
+{% endif %}
+{% endif %}
+                    {% endif %}
+
+                {% else %}
+
+                    <p class="locked-text">Waiting</p>
+
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <button class="delete-btn">
+        Request Edit from Admin
+    </button>
+
+</div>
+
+{% endfor %}
+
+</main>
+
+</div>
+
+<script>
+function searchProcessorBatch() {
+    let input = document.getElementById("processorSearch").value.toUpperCase();
+    let cards = document.querySelectorAll(".processor-card-search");
+
+    cards.forEach(function(card) {
+        let text = card.innerText.toUpperCase();
+
+        if (text.includes(input)) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+    });
+}
+</script>
+
+</body>
+</html>

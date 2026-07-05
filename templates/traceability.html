@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Traceability - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    {% include 'sidebar.html' %}
+
+    <main class="dashboard-main">
+
+        <div class="page-header">
+            <h1>Traceability Records</h1>
+            <p>Track seafood batches from catch to delivery</p>
+        </div>
+
+        <div class="page-card">
+
+    <input id="searchInput" placeholder="Search Batch ID, Fish Type, Location..." class="search-bar">
+
+    <!-- 🔥 ADD HERE -->
+    <select id="statusFilter" class="search-bar">
+        <option value="">All Status</option>
+        <option value="caught">Caught</option>
+        <option value="processing">Processing</option>
+        <option value="in transit">In Transit</option>
+        <option value="delivered">Delivered</option>
+    </select>
+
+    <a href="/export_csv" class="action-btn">
+        Export CSV Report
+    </a>
+
+    <table class="trace-table">
+
+            <table class="trace-table">
+                <tr>
+                    <th>Batch ID</th>
+                    <th>Fish Type</th>
+                    <th>Catch Date</th>
+                    <th>Location</th>
+                    <th>Coordinates</th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>QR</th>
+                </tr>
+
+                {% for batch in batches %}
+                <tr class="batch-row">
+
+                    <td>{{ batch[1] }}</td>
+                    <td>{{ batch[2] }}</td>
+                    <td>{{ batch[3] }}</td>
+                    <td>
+    {{ batch[4] }}
+</td>
+
+<td>
+    Lat: {{ batch[12] }}<br>
+    Lng: {{ batch[13] }}
+</td>
+
+<td>
+    {{ batch[5] }}
+</td>
+
+<td>
+    {% if batch[7] == "Caught" %}
+    <span class="badge caught">
+        Caught
+    </span>
+
+{% elif batch[7] == "Processing" %}
+    <span class="badge processing">
+        Processing
+    </span>
+
+{% elif batch[7] == "In Transit" %}
+    <span class="badge transit">
+        In Transit
+    </span>
+
+{% elif batch[7] == "Received at Retailer" %}
+    <span class="badge retailer">
+        Received at Retailer
+    </span>
+
+{% elif batch[7] == "Sold" %}
+    <span class="badge sold">
+        Sold
+    </span>
+
+{% else %}
+    {{ batch[7] }}
+{% endif %}
+</td>
+
+<td>
+    <a href="/generate_qr/{{ batch[1] }}" class="generate-qr-link">Generate QR</a><br><br>
+
+{% if batch[1] %}
+    <img src="{{ url_for('static', filename='qr/' + batch[1] + '.svg') }}"
+         width="80"
+         class="qr-thumb"
+         onclick="openModal(this.src)">
+
+    <br><br>
+
+    <a href="/batch/{{ batch[1] }}" class="action-btn">
+        View Details
+    </a>
+{% else %}
+    <span style="color: gray;">No QR yet</span>
+{% endif %}
+</td>
+                </tr>
+                {% endfor %}
+            </table>
+
+        </div>
+
+    </main>
+
+</div>
+
+<div id="qrModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <img id="modalQrImage" src="" alt="QR Code">
+    </div>
+</div>
+
+<script>
+function openModal(imageSrc) {
+    document.getElementById("qrModal").style.display = "flex";
+    document.getElementById("modalQrImage").src = imageSrc;
+}
+
+function closeModal() {
+    document.getElementById("qrModal").style.display = "none";
+}
+
+window.onclick = function(event) {
+    const modal = document.getElementById("qrModal");
+    if (event.target === modal) {
+        closeModal();
+    }
+}
+</script>
+
+<script>
+function filterRows() {
+    let searchInput = document.getElementById("searchInput").value.toLowerCase();
+    let statusFilter = document.getElementById("statusFilter").value.toLowerCase();
+    let rows = document.querySelectorAll(".batch-row");
+
+    rows.forEach(row => {
+        let text = row.textContent.toLowerCase();
+
+        let matchesSearch = text.includes(searchInput);
+        let matchesStatus = statusFilter === "" || text.includes(statusFilter);
+
+        if (matchesSearch && matchesStatus) {
+            row.style.display = "";
+        } else {
+            row.style.display = "none";
+        }
+    });
+}
+
+document.getElementById("searchInput").addEventListener("keyup", filterRows);
+document.getElementById("statusFilter").addEventListener("change", filterRows);
+</script>
+
+</body>
+</html>

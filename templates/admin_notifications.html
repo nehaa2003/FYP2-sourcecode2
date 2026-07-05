@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Notifications - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Admin Notifications</h1>
+    <p>Pending requests that need admin approval</p>
+</div>
+
+<div class="page-card">
+
+<table class="trace-table">
+    <tr>
+        <th>Type</th>
+        <th>Batch ID</th>
+        <th>User Email</th>
+        <th>Reason</th>
+        <th>Status</th>
+        <th>Created At</th>
+<th>Action</th>
+    </tr>
+
+    {% for note in notifications %}
+    <tr>
+        <td>{{ note.notification_type }}</td>
+        <td>
+            {% if note.batch_id %}
+                {{ note.batch_id }}
+            {% else %}
+                -
+            {% endif %}
+        </td>
+        <td>{{ note.user_email }}</td>
+        <td>{{ note.reason }}</td>
+        <td>{{ note.status }}</td>
+        <td>{{ note.created_at }}</td>
+        <td>
+    <a href="/blockchain_alert_details/{{ note.batch_id }}"
+       class="action-btn">
+        Details
+    </a>
+</td>
+    </tr>
+    {% endfor %}
+</table>
+
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

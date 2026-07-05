@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <title>Dashboard - FLISHY</title>
+        <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    </head>
+
+    <body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+
+<div class="dashboard-header">
+
+    <div class="dashboard-title">
+        <h1>Welcome, {{ username }}</h1>
+        <p>Monitor seafood traceability, IoT alerts and batch activity.</p>
+    </div>
+
+    <div class="dashboard-top-actions">
+
+    {% if session['role'] == 'Admin' %}
+    <a href="/admin_notifications" class="notification-logo">
+        🔔
+        <span class="notification-count">{{ notification_count }}</span>
+    </a>
+    {% endif %}
+
+    <div class="dashboard-profile">
+            <div class="profile-circle">
+                {{ username[0] }}
+            </div>
+
+            <div>
+                <h4>{{ username }}</h4>
+                <p>{{ session['role'] }}</p>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+
+<div class="stats-grid">
+
+<div class="stat-card">
+
+<h3 class="counter" data-target="{{ total_batches }}">0</h3>
+
+<p>
+Total Batches
+</p>
+
+</div>
+
+
+<div class="stat-card">
+
+<h3 class="counter" data-target="{{ caught_batches }}">0</h3>
+
+<p>
+Caught Batches
+</p>
+
+</div>
+
+
+<div class="stat-card">
+
+<h3 class="counter" data-target="{{ transit_batches }}">0</h3>
+
+<p>
+In Transit
+</p>
+
+</div>
+
+
+<div class="stat-card">
+
+<h3 class="counter" data-target="{{ delivered_batches }}">0</h3>
+
+<p>
+Delivered
+</p>
+
+</div>
+
+
+
+
+</div>
+
+<div class="integrity-card">
+
+    <div class="integrity-left">
+
+        <h2>Supply Integrity Score</h2>
+
+        <p>
+        Overall seafood traceability confidence
+        across batches, GPS tracking and alerts
+        </p>
+
+    </div>
+
+    <div class="integrity-right">
+
+        <div class="integrity-ring">
+
+            <span>
+            99.6%
+            </span>
+
+        </div>
+
+        <p>
+        Trusted Chain
+        </p>
+
+    </div>
+
+</div>
+
+
+<div class="dashboard-content-grid">
+
+</div>
+<div class="page-card chart-card">
+
+<h2>
+Batch Status Overview
+</h2>
+
+<canvas id="batchChart">
+
+</canvas>
+
+</div>
+
+
+
+
+
+
+
+
+<div class="dashboard-map-card">
+
+<h2>
+Live Transport Map
+</h2>
+
+<p>
+Latest seafood movement
+</p>
+
+<div id="dashboardMap">
+
+</div>
+
+</div>
+
+
+<div class="bottom-grid">
+<div class="recent-card">
+
+<h2>
+Recent Batch Activity
+</h2>
+
+<table class="recent-table">
+
+<tr>
+
+<th>
+Batch ID
+</th>
+
+<th>
+Activity
+</th>
+
+<th>
+Updated By
+</th>
+
+<th>
+Time
+</th>
+
+</tr>
+
+{% for item in recent_activity %}
+
+<tr>
+
+<td>
+{{ item[0] }}
+</td>
+
+<td>
+
+<span class="mini-badge active-badge">
+{{ item[1] }}
+</span>
+
+</td>
+
+<td>
+{{ item[2] }}
+</td>
+
+<td>
+{{ item[3] }}
+</td>
+
+</tr>
+
+{% endfor %}
+
+</table>
+
+</div>
+
+
+
+
+
+
+
+
+
+</main>
+
+</div>
+
+<script>
+const ctx = document.getElementById('batchChart');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Caught', 'In Transit', 'Delivered', 'Alerts'],
+        datasets: [{
+            label: 'Batch Summary',
+            data: JSON.parse('{{ chart_data|tojson }}'),
+            backgroundColor: [
+                '#8b5cf6',
+                '#3b82f6',
+                '#22c55e',
+                '#ef4444'
+            ],
+            borderRadius: 12
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: {
+                labels: {
+                    color: '#ffffff'
+                }
+            }
+        },
+        scales: {
+            x: {
+                ticks: {
+                    color: '#cbd5e1'
+                },
+                grid: {
+                    color: 'rgba(255,255,255,0.08)'
+                }
+            },
+            y: {
+                ticks: {
+                    color: '#cbd5e1'
+                },
+                grid: {
+                    color: 'rgba(255,255,255,0.08)'
+                }
+            }
+        }
+    }
+});
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let dashMap = L.map('dashboardMap').setView([3.1390, 101.6869], 13);
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19
+}).addTo(dashMap);
+
+let dashboardMarkers = {};
+
+function updateDashboardLiveMap(){
+    fetch("/api/all_live_gps")
+    .then(response => response.json())
+    .then(data => {
+
+        data.forEach(item => {
+            let batchId = item.batch_id;
+            let lat = item.latitude;
+            let lng = item.longitude;
+
+            if(!dashboardMarkers[batchId]){
+                dashboardMarkers[batchId] = L.marker([lat, lng])
+                    .addTo(dashMap)
+                    .bindPopup(batchId)
+                    .bindTooltip(batchId, {
+                        permanent: true,
+                        direction: "top"
+                    });
+            } else {
+                dashboardMarkers[batchId].setLatLng([lat, lng]);
+            }
+        });
+
+        if(Object.keys(dashboardMarkers).length > 0){
+            let group = L.featureGroup(Object.values(dashboardMarkers));
+            dashMap.fitBounds(group.getBounds().pad(0.3));
+        }
+    });
+}
+
+updateDashboardLiveMap();
+setInterval(updateDashboardLiveMap, 5000);
+</script>
+
+</script>
+
+<script>
+const counters = document.querySelectorAll('.counter');
+
+counters.forEach(counter => {
+    counter.innerText = '0';
+
+    const updateCounter = () => {
+        const target = Number(counter.getAttribute('data-target'));
+        const current = Number(counter.innerText);
+        const increment = Math.max(1, Math.ceil(target / 40));
+
+        if(current < target){
+            counter.innerText = Math.min(current + increment, target);
+            setTimeout(updateCounter, 30);
+        }else{
+            counter.innerText = target;
+        }
+    };
+
+    updateCounter();
+});
+</script>
+
+</body>
+</html>

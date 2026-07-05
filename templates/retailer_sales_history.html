@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Retailer Sales History</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Sales History</h1>
+    <p>View all fish sales completed by retailer</p>
+</div>
+
+<div class="page-card">
+
+<table class="trace-table">
+    <tr>
+        <th>Receipt No</th>
+        <th>Batch ID</th>
+        <th>Fish Type</th>
+        <th>Quantity Sold</th>
+        <th>Sold Date</th>
+        <th>Action</th>
+    </tr>
+
+    {% for sale in sales %}
+    <tr>
+        <td>REC-{{ sale.id }}</td>
+        <td>{{ sale.batch_id }}</td>
+        <td>{{ sale.fish_type }}</td>
+        <td>{{ sale.quantity }} Fish</td>
+        <td>{{ sale.purchase_time }}</td>
+        <td>
+            <td>
+    <button
+        type="button"
+        class="action-btn"
+        onclick="showReceipt(
+            'REC-{{ sale.id }}',
+            '{{ sale.batch_id }}',
+            '{{ sale.fish_type }}',
+            '{{ sale.quantity }}',
+            '{{ sale.purchase_time }}',
+            '{{ sale.sold_by }}'
+        )">
+        Generate Receipt
+    </button>
+</td>
+        </td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+</div>
+
+</main>
+</div>
+
+<div id="receiptModal" class="modal">
+
+    <div class="receipt-paper">
+
+        <h2>🧾 FLISHY SALES RECEIPT</h2>
+
+        <div class="receipt-line"></div>
+
+        <div class="receipt-row">
+            <span>Receipt No:</span>
+            <strong id="receipt_no"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Date:</span>
+            <strong id="receipt_date"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Batch ID:</span>
+            <strong id="receipt_batch"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Fish Type:</span>
+            <strong id="receipt_fish"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Quantity:</span>
+            <strong id="receipt_quantity"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Sold By:</span>
+            <strong id="receipt_retailer"></strong>
+        </div>
+
+        <div class="receipt-line"></div>
+
+        <p class="receipt-thanks">Thank You</p>
+
+        <div class="receipt-buttons">
+
+            <button
+                type="button"
+                class="print-receipt-btn"
+                onclick="window.print()">
+                Print Receipt
+            </button>
+
+            <button
+                type="button"
+                class="complete-sale-btn"
+                onclick="closeReceipt()">
+                Close
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function showReceipt(
+receiptNo,
+batchId,
+fishType,
+quantity,
+purchaseDate,
+retailer
+){
+
+    document.getElementById("receipt_no").innerText = receiptNo;
+    document.getElementById("receipt_date").innerText = purchaseDate;
+    document.getElementById("receipt_batch").innerText = batchId;
+    document.getElementById("receipt_fish").innerText = fishType;
+    document.getElementById("receipt_quantity").innerText = quantity + " Fish";
+    document.getElementById("receipt_retailer").innerText = retailer;
+
+    document.getElementById("receiptModal").style.display = "flex";
+}
+
+function closeReceipt(){
+    document.getElementById("receiptModal").style.display = "none";
+}
+
+</script>
+
+</body>
+</html>

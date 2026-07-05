@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+
+<div class="login-container">
+
+    <div class="login-card">
+
+        <h2>Welcome Back</h2>
+        <p>Login to continue to FLISHY</p>
+
+        <form method="POST" action="/login" autocomplete="off">
+
+    <input type="email" name="email" placeholder="Email" autocomplete="new-email" required>
+
+    <input type="password" name="password" placeholder="Password" autocomplete="new-password" required>
+
+    <button type="submit" class="login-bright-btn">
+        Login
+    </button>
+
+</form>
+
+<p class="login-switch">
+    Don't have an account?
+    <a href="/register">Register</a>
+</p>
+
+<p>{{ message }}</p>
+
+{% if suspended %}
+<form method="POST" action="/request_unsuspend">
+
+    <input type="email"
+           name="email"
+           value="{{ email }}"
+           readonly>
+
+    <textarea name="reason"
+              placeholder="Enter reason for unsuspend request"
+              required></textarea>
+
+    <button type="submit" class="login-bright-btn">
+        Request Unsuspend
+    </button>
+
+</form>
+{% endif %}
+
+    </div>
+
+</div>
+
+<script>
+window.addEventListener("pageshow", function() {
+    document.querySelectorAll("input").forEach(input => {
+        if (input.type !== "hidden") {
+            input.value = "";
+        }
+    });
+});
+</script>
+
+</body>
+</html>

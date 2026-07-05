@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Consumer Seafood Passport</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/consumer.css') }}">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="consumer-wrapper">
+
+    <div class="glass-hero">
+        <p class="mini-title">DIGITAL FOOD PRODUCT PASSPORT</p>
+        <h1>Seafood Product Verification</h1>
+        <p>Transparent seafood traceability from catch to customer</p>
+    </div>
+
+    <br><br>
+
+    <div class="glass-card customer-note">
+    <h2>Customer Verification Page</h2>
+    <p>
+        This seafood batch has been digitally verified through FLISHY traceability records.
+        Customers can review batch origin, handling steps, cold-chain proof, and blockchain integrity.
+    </p>
+</div>
+
+    <div class="glass-card passport-summary">
+
+    <h2>Digital Seafood Passport</h2>
+
+    <div class="summary-grid">
+
+        <div class="summary-box">
+            <h3>Batch ID</h3>
+            <p>{{ batch[1] }}</p>
+        </div>
+
+        <div class="summary-box">
+            <h3>Fish Type</h3>
+            <p>{{ batch[2] }}</p>
+        </div>
+
+
+    </div>
+
+</div>
+
+    <div class="glass-card passport-summary">
+
+    <h2>Information</h2>
+
+    <div class="summary-grid">
+
+        <div class="summary-box">
+            <h3>Catch Date</h3>
+            <p>{{ batch[3] }}</p>
+        </div>
+
+        <div class="summary-box">
+            <h3>Catch Location</h3>
+            <p>{{ batch[4] }}</p>
+        </div>
+
+        <div class="summary-box">
+            <h3>Vessel</h3>
+            <p>{{ batch[13] }}</p>
+        </div>
+
+        <div class="summary-box">
+            <h3>Catch Method</h3>
+            <p>{{ batch[14] }}</p>
+        </div>
+
+
+    </div>
+
+</div>
+
+
+
+    <div class="glass-card fish-card">
+
+    <h2>Fish Quality Snapshot</h2>
+    
+    
+    
+
+
+    {% if batch[13] %}
+        <img src="/{{ batch[20] }}" class="fish-preview">
+    {% else %}
+        <p>No fish image available.</p>
+    {% endif %}
+
+</div>
+
+
+
+<div class="glass-card gauge-card">
+
+    <h2>Customer Trust Score</h2>
+
+    <div class="trust-ring"
+         style="--score: {{ trust_score }};">
+
+        <div class="trust-ring-inner">
+            <h1>{{ trust_score }}%</h1>
+
+            {% if trust_score >= 90 %}
+                <p>Excellent</p>
+            {% elif trust_score >= 70 %}
+                <p>Very Good</p>
+            {% elif trust_score >= 50 %}
+                <p>Good</p>
+            {% else %}
+                <p>Low</p>
+            {% endif %}
+        </div>
+
+    </div>
+
+</div>
+
+<div class="glass-card blockchain-card">
+
+    <h2>Blockchain Integrity Proof</h2>
+
+    <div class="proof-item">
+        <h4>Verification Result</h4>
+        <p class="verified-text">
+            ✔ Record Verified
+        </p>
+    </div>
+
+    <div class="proof-item">
+        <h4>Integrity Status</h4>
+        <p class="verified-text">
+            ✔ Blockchain Integrity Proof Available
+        </p>
+    </div>
+
+    <div class="proof-item">
+        <h4>Blockchain Hash</h4>
+        <p class="hash-text">
+            {{ batch[8] }}
+        </p>
+    </div>
+
+</div>
+
+<div class="glass-card">
+
+    <h2>Supply Chain Journey</h2>
+
+    <div class="timeline">
+
+        {% for item in history %}
+        <div class="timeline-item">
+            <div class="timeline-dot"></div>
+
+            <div class="timeline-content">
+                <h3>{{ item[0] }}</h3>
+                <p>{{ item[1] }} → {{ item[2] }}</p>
+                <small>Handled By: {{ item[3] }}</small><br>
+                <small>{{ item[4] }}</small>
+            </div>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<div class="glass-card review-card">
+
+    <h2>Rate This Seafood</h2>
+
+    <form method="POST" action="/submit_review/{{ batch[1] }}" onsubmit="return validateReview()">
+
+        <div class="star-rating">
+            <span onclick="setRating(1)">⭐</span>
+            <span onclick="setRating(2)">⭐</span>
+            <span onclick="setRating(3)">⭐</span>
+            <span onclick="setRating(4)">⭐</span>
+            <span onclick="setRating(5)">⭐</span>
+        </div>
+<input type="hidden" name="rating" id="ratingValue" value="">
+        
+
+        <textarea name="review"
+          placeholder="Write a review (optional)"></textarea>
+
+        <button type="submit" class="submit-review-btn">
+            Submit Review
+        </button>
+
+    </form>
+
+</div>
+
+<div class="glass-card">
+
+    <h2>Customer Reviews</h2>
+
+    {% if reviews %}
+        {% for review in reviews %}
+        <div class="review-item">
+            <p class="review-stars">
+                {% for i in range(review[0]) %}
+                    ⭐
+                {% endfor %}
+            </p>
+
+            {% if review[1] %}
+                <p>{{ review[1] }}</p>
+            {% else %}
+                <p style="color:#cbd5e1;">No written review.</p>
+            {% endif %}
+
+            <small>{{ review[2] }}</small>
+        </div>
+        {% endfor %}
+    {% else %}
+        <p>No reviews yet.</p>
+    {% endif %}
+
+</div>
+
+<div class="glass-card">
+
+    <h2>IoT Monitoring Trend</h2>
+
+    <h3>Temperature Trend (°C)</h3>
+    <canvas id="tempChart"></canvas>
+
+    <br><br>
+
+    <h3>Humidity Trend (%)</h3>
+    <canvas id="humidityChart"></canvas>
+
+</div>
+
+</div>
+
+
+
+<script>
+let selectedRating = 0;
+
+function setRating(rating){
+    selectedRating = rating;
+    document.getElementById("ratingValue").value = rating;
+
+    let stars = document.querySelectorAll(".star-rating span");
+
+    stars.forEach((star, index) => {
+        if(index < rating){
+            star.classList.add("active");
+        }else{
+            star.classList.remove("active");
+        }
+    });
+}
+
+function validateReview(){
+    let rating = document.getElementById("ratingValue").value;
+
+    if(rating === ""){
+        alert("Please select a star rating before submitting.");
+        return false;
+    }
+
+    return true;
+}
+
+function submitReview(){
+    if(selectedRating === 0){
+        document.getElementById("reviewMessage").innerText =
+            "Please select a star rating first.";
+        return;
+    }
+
+    document.getElementById("reviewMessage").innerText =
+        "Thank you! Your review has been submitted.";
+}
+</script>
+
+<script>
+const labels = JSON.parse('{{ labels_json|safe }}');
+const temperatures = JSON.parse('{{ temperatures_json|safe }}');
+const humidities = JSON.parse('{{ humidities_json|safe }}');
+
+new Chart(document.getElementById('tempChart'), {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Temperature (°C)',
+            data: temperatures,
+            borderWidth: 3,
+            tension: 0.4
+        }]
+    }
+});
+
+new Chart(document.getElementById('humidityChart'), {
+    type: 'line',
+    data: {
+        labels: labels,
+        datasets: [{
+            label: 'Humidity (%)',
+            data: humidities,
+            borderWidth: 3,
+            tension: 0.4
+        }]
+    }
+});
+</script>
+
+<script>
+document.querySelectorAll('.trust-fill').forEach(bar => {
+    bar.style.width = bar.dataset.score + '%';
+});
+</script>
+
+<script>
+document.getElementById("gaugeNeedle").style.transform =
+    "rotate({{ needle_rotation }}deg)";
+</script>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Fish Batches</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    {% include 'sidebar.html' %}
+
+    <main class="dashboard-main">
+
+        <div class="page-header">
+            <h1>My Fish Batches</h1>
+            <p>Manage your own seafood batches</p>
+        </div>
+
+        <table class="trace-table">
+
+            <tr>
+                <th>Batch ID</th>
+                <th>Fish Type</th>
+                <th>Location</th>
+                <th>Quantity</th>
+                <th>Status</th>
+                <th>Fisherman Status</th>
+                <th>Action</th>
+            </tr>
+
+            {% for batch in batches %}
+            <tr>
+
+                <td>{{ batch.batch_id }}</td>
+                <td>{{ batch.fish_type }}</td>
+                <td>{{ batch.catch_location }}</td>
+                <td>{{ batch.quantity }}</td>
+                <td>{{ batch.status }}</td>
+
+                <td>
+
+                    {% if batch.handed_to_processor == 0 %}
+
+                    <form method="POST"
+                          action="/handover_to_processor/{{ batch.batch_id }}">
+                        <button type="submit"
+                                class="action-btn"
+                                onclick="return confirm('Hand batch over to Processor?')">
+                            Hand Over to Processor
+                        </button>
+                    </form>
+
+                    {% else %}
+
+                    <span class="status-active">
+                        Handed to Processor
+                    </span>
+
+                    {% endif %}
+
+                </td>
+
+                <td>
+
+    
+
+    <br><br>
+
+    {% if batch.edit_request_status == 'Pending' %}
+
+        <span class="status-active">
+            Waiting for Admin Approval
+        </span>
+
+    {% elif batch.edit_request_status == 'Approved' and batch.edit_used == 0 %}
+
+        <a href="/edit_my_batch/{{ batch.batch_id }}" class="action-btn">
+            Edit
+        </a>
+
+    {% else %}
+
+        <form method="POST"
+              action="/request_batch_edit/{{ batch.batch_id }}"
+              class="user-action-form">
+
+            <input type="text"
+                   name="reason"
+                   class="search-bar"
+                   placeholder="Reason for edit request..."
+                   required>
+
+            <button type="submit"
+                    class="action-btn">
+                Request Admin Edit
+            </button>
+
+        </form>
+
+    {% endif %}
+
+</td>
+
+            </tr>
+            {% endfor %}
+
+        </table>
+
+    </main>
+
+</div>
+
+</body>
+</html>

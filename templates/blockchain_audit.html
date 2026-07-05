@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Blockchain Audit</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Blockchain Audit</h1>
+    <p>View blockchain integrity records for seafood batches</p>
+</div>
+
+<div class="page-card">
+
+<table class="trace-table">
+
+    <tr>
+        <th>Batch ID</th>
+        <th>Blockchain Hash</th>
+        <th>Role</th>
+        <th>Stage</th>
+        <th>Status</th>
+        <th>Verification</th>
+        <th>Action</th>
+    </tr>
+
+    {% for record in blockchain_records %}
+<tr>
+
+    <td>{{ record.batch_id }}</td>
+
+    <td style="font-size:12px;">
+        {{ record.blockchain_hash }}
+    </td>
+
+    <td>{{ record.role }}</td>
+    <td>{{ record.stage }}</td>
+    <td>{{ record.status }}</td>
+
+    <td>
+        {% if record.is_mismatch %}
+            <span class="danger-alert">⚠ Hash Mismatch</span>
+        {% else %}
+            <span class="verified-badge">✓ Verified</span>
+        {% endif %}
+    </td>
+
+    <td>
+        {% if record.is_mismatch %}
+            <a href="/verify_blockchain/{{ record.batch_id }}"
+               class="action-btn">
+                Verify
+            </a>
+        {% else %}
+            -
+        {% endif %}
+    </td>
+
+</tr>
+{% endfor %}
+
+</table>
+
+</div>
+
+</main>
+
+</div>
+
+</body>
+</html>

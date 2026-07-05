@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Alerts</title>
+    <link rel="stylesheet"
+    href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<h1>System Alerts</h1>
+
+{% for alert in alerts %}
+
+<div class="alert-box danger-alert">
+
+⚠ Batch {{ alert[0] }}
+
+<br><br>
+
+Temperature:
+{{ alert[1] }}°C
+
+<br>
+
+Humidity:
+{{ alert[2] }}%
+
+<br>
+
+Status:
+{{ alert[3] }}
+
+<br>
+
+Reason:
+{{ alert[4] }}
+
+<br>
+
+Time:
+{{ alert[5] }}
+
+</div>
+
+{% endfor %}
+
+</main>
+
+</div>
+
+</body>
+</html>

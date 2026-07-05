@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Retail Status - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Retail Status</h1>
+    <p>Batches received from transporter and ready for sale</p>
+</div>
+
+<a href="/retailer_sales_history" class="action-btn">
+    Check Sales History
+</a>
+
+<div class="page-card">
+
+<table class="trace-table">
+    <tr>
+        <th>Batch ID</th>
+        <th>Fish Type</th>
+        <th>Status</th>
+        <th>Available Amount</th>
+        <th>Action</th>
+    </tr>
+
+    {% for batch in batches %}
+    {% if batch.available_quantity > 0 %}
+    
+    <tr>
+        <td>{{ batch.batch_id }}</td>
+        <td>{{ batch.fish_type }}</td>
+        <td>{{ batch.status }}</td>
+
+        <td>
+    {{ batch.available_quantity }} Fish
+</td>
+
+        <td>
+    {% if profile_incomplete %}
+
+    <button type="button"
+            class="profile-warning-btn"
+            disabled>
+        🚫 Complete Profile First
+    </button>
+
+    {% else %}
+
+    <button type="button"
+            class="action-btn"
+            onclick="openSaleModal('{{ batch.batch_id }}', '{{ batch.available_quantity }}', '{{ batch.fish_type }}')">
+        Sell Fish
+    </button>
+    
+
+
+
+    {% endif %}
+</td>
+
+    </tr>
+    {% endif %}
+    
+    {% endfor %}
+</table>
+
+
+
+</div>
+
+</main>
+</div>
+
+<div id="saleModal" class="modal">
+
+    <div class="sale-modal-content">
+
+        <h3>🐟 Sell Fish</h3>
+
+        <form id="saleForm">
+
+            <input type="hidden"
+                   id="sale_batch_id"
+                   name="batch_id">
+
+            <label>
+                Enter Quantity Purchased
+            </label>
+
+            <input type="number"
+                   id="sold_quantity"
+                   name="sold_quantity"
+                   min="1"
+                   required>
+
+            <div class="sale-modal-buttons">
+
+                <button type="submit"
+                        class="confirm-btn">
+                    Confirm Sale
+                </button>
+
+                <button type="button"
+                        class="cancel-btn"
+                        onclick="closeSaleModal()">
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<div id="receiptModal" class="modal">
+
+    <div class="receipt-paper">
+
+        <h2>🧾 FLISHY SALES RECEIPT</h2>
+
+        <div class="receipt-line"></div>
+
+        <div class="receipt-row">
+            <span>Receipt No:</span>
+            <strong id="receipt_no"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Date:</span>
+            <strong id="receipt_date"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Batch ID:</span>
+            <strong id="receipt_batch"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Fish Type:</span>
+            <strong id="receipt_fish"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Quantity:</span>
+            <strong id="receipt_quantity"></strong>
+        </div>
+
+        <div class="receipt-row">
+            <span>Sold By:</span>
+            <strong id="receipt_retailer"></strong>
+        </div>
+
+        <div class="receipt-line"></div>
+
+        <img id="receipt_qr" class="receipt-qr" alt="QR Code">
+
+        <p class="receipt-thanks">Thank You</p>
+        <p class="receipt-small">Traceable • Transparent • Trusted</p>
+
+        <div class="receipt-buttons">
+            <button type="button" class="print-receipt-btn" onclick="printReceipt()">
+                Print Receipt
+            </button>
+
+            <button type="button" class="complete-sale-btn" onclick="completeSale()">
+                Complete Sale
+            </button>
+        </div>
+
+        <p id="printMessage" class="print-message"></p>
+
+    </div>
+
+</div>
+
+<script>
+let selectedBatchId = "";
+let selectedFishType = "";
+let selectedRetailerId = "{{ session['username'] }}";
+
+function openSaleModal(batchId, availableQty, fishType){
+    selectedBatchId = batchId;
+    selectedFishType = fishType;
+
+    document.getElementById("sale_batch_id").value = batchId;
+    document.getElementById("sold_quantity").max = availableQty;
+
+    document.getElementById("saleModal").style.display = "flex";
+}
+
+function closeSaleModal(){
+    document.getElementById("saleModal").style.display = "none";
+}
+
+function openReceiptModal(quantity){
+    let today = new Date();
+    let receiptNo = "REC-" + Date.now();
+
+    document.getElementById("receipt_no").innerText = receiptNo;
+    document.getElementById("receipt_date").innerText = today.toLocaleString();
+    document.getElementById("receipt_batch").innerText = selectedBatchId;
+    document.getElementById("receipt_fish").innerText = selectedFishType;
+    document.getElementById("receipt_quantity").innerText = quantity + " Fish";
+    document.getElementById("receipt_retailer").innerText = selectedRetailerId + " Retailer";
+    document.getElementById("receipt_qr").src = "/static/qr/" + selectedBatchId + ".svg";
+
+    document.getElementById("receiptModal").style.display = "flex";
+}
+
+function printReceipt(){
+    document.getElementById("printMessage").innerText = "Printing Receipt...";
+}
+
+document.getElementById("saleForm").addEventListener("submit", function(event){
+
+    event.preventDefault();
+
+    let quantity = document.getElementById("sold_quantity").value;
+
+    closeSaleModal();
+
+    openReceiptModal(quantity);
+
+});
+
+function completeSale(){
+
+    let batchId =
+        document.getElementById("sale_batch_id").value;
+
+    let quantity =
+        document.getElementById("sold_quantity").value;
+
+    window.location =
+        "/complete_sale/" +
+        batchId +
+        "/" +
+        quantity;
+}
+</script>
+
+</body>
+</html>

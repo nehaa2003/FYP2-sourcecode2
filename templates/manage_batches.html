@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Manage Batches</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Fish Batch Management</h1>
+    <p>View, edit, delete, and search fish batches</p>
+</div>
+
+<form method="GET" action="/manage_batches">
+    <input type="text"
+           name="search"
+           class="search-bar"
+           placeholder="Search by Batch ID, Fish Type, Status, or Location"
+           value="{{ search }}">
+
+    <button type="submit" class="action-btn">
+        Search
+    </button>
+
+    <a href="/manage_batches" class="delete-btn">
+        Clear
+    </a>
+</form>
+
+<br>
+
+<div class="page-card user-management-card">
+
+<table class="user-table">
+    <tr>
+        <th>Batch ID</th>
+        <th>Fish Type</th>
+        <th>Catch Date</th>
+        <th>Location</th>
+        <th>Quantity</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for batch in batches %}
+    <tr>
+        <td>{{ batch.batch_id }}</td>
+        <td>{{ batch.fish_type }}</td>
+        <td>{{ batch.catch_date }}</td>
+        <td>{{ batch.catch_location }}</td>
+        <td>{{ batch.quantity }}</td>
+        <td>{{ batch.status }}</td>
+        <td>
+            <a href="/admin_edit_batch/{{ batch.batch_id }}"
+               class="action-btn">
+                Edit
+            </a>
+            <br></br>
+
+            <form method="POST"
+                  action="/admin_delete_batch/{{ batch.batch_id }}"
+                  class="user-action-form">
+
+                <button type="submit"
+                        class="delete-btn"
+                        onclick="return confirm('Are you sure you want to delete this batch?')">
+                    Delete
+                </button>
+
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

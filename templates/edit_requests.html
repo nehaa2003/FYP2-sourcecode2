@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Requests</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Edit Requests</h1>
+    <p>Admin approval for batch correction requests</p>
+</div>
+
+<div class="page-card user-management-card">
+
+<table class="user-table">
+    <tr>
+        <th>Batch ID</th>
+        <th>Requested By</th>
+        <th>Role</th>
+        <th>Reason</th>
+        <th>Status</th>
+        <th>Action</th>
+    </tr>
+
+    {% for req in requests %}
+    <tr>
+        <td>{{ req.batch_id }}</td>
+        <td>{{ req.requested_by }}</td>
+        <td>{{ req.role }}</td>
+        <td>{{ req.reason }}</td>
+        <td>{{ req.status }}</td>
+        <td>
+            {% if req.status == 'Pending' %}
+            <form method="POST"
+                  action="/approve_edit_request/{{ req.id }}"
+                  class="user-action-form">
+                <button type="submit" class="action-btn">
+                    Approve
+                </button>
+            </form>
+            {% else %}
+                Approved
+            {% endif %}
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+</div>
+
+</main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Update Status - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="update-status-page">
+
+<div class="container update-status-card">
+    <h2>Update Batch Status</h2>
+
+    <p><strong>Batch ID:</strong> {{ batch[1] }}</p>
+    <p><strong>Current Status:</strong> {{ batch[6] }}</p>
+
+    <form method="POST">
+        <select name="status" required>
+            <option value="Caught">Caught</option>
+            <option value="Processing">Processing</option>
+            <option value="In Transit">In Transit</option>
+            <option value="Delivered">Delivered</option>
+        </select>
+
+        <button type="submit">Update</button>
+    </form>
+</div>
+
+</body>
+</html>

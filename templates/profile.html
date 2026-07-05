@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Profile - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>My Profile</h1>
+    <p>View and manage your FLISHY account information</p>
+</div>
+
+{% if error %}
+<div class="alert-box danger-alert">
+    {{ error }}
+</div>
+
+
+{% endif %}
+
+<div class="page-card profile-card">
+
+<form method="POST" enctype="multipart/form-data">
+
+    
+
+    {% if user.role != 'Admin' %}
+<div style="text-align:center; margin-bottom:25px;">
+
+        {% if user.profile_pic %}
+        <img src="{{ url_for('static', filename='uploads/' + user.profile_pic) }}"
+             style="width:120px; height:120px; border-radius:50%; object-fit:cover;">
+        {% else %}
+        <div style="width:120px; height:120px; border-radius:50%; background:#1e3a5f; color:white; display:flex; align-items:center; justify-content:center; margin:auto; font-size:40px;">
+            {{ user.username[0] }}
+        </div>
+        {% endif %}
+
+        <br><br>
+
+
+    </div>
+{% endif %}
+
+    {% if user.role != 'Admin' %}
+
+<p><strong>Email:</strong> {{ user.email }}</p>
+<p><strong>Role:</strong> {{ user.role }}</p>
+<p><strong>Status:</strong> {{ user.status }}</p>
+<p><strong>Joined:</strong> {{ user.joined_date }}</p>
+
+{% endif %}
+
+    {% if user.role == 'Fisherman' %}
+
+    <!-- VIEW MODE -->
+    <div class="view-mode" {% if edit_mode %}style="display:none;"{% endif %}>
+
+        <p>
+    <strong>Fisherman ID:</strong>
+    {% if user.fisherman_id %}
+        {{ user.fisherman_id }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Vessel Name:</strong>
+    {% if user.vessel %}
+        {{ user.vessel }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>License Number:</strong>
+    {% if user.license_no %}
+        {{ user.license_no }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+        <p><strong>Total Batches:</strong> {{ stats.total_batches }}</p>
+        <p><strong>Total Quantity Caught:</strong> {{ stats.total_quantity }}</p>
+
+        <br>
+
+        
+        <button type="button" class="action-btn" onclick="enableEdit()">
+            Edit Profile
+        </button>
+        
+        
+
+    </div>
+
+    
+
+    <!-- EDIT MODE -->
+    <div class="edit-mode" {% if edit_mode %}style="display:block;"{% else %}style="display:none;"{% endif %}>
+
+        
+        <input type="text"
+       name="fisherman_id"
+       value="{{ user.fisherman_id if user.fisherman_id else '' }}"
+       placeholder="Insert Fisherman ID"
+       class="search-bar"
+       {% if user.fisherman_id and not edit_mode %}readonly{% endif %}
+       required>
+
+        
+        <input type="text"
+               name="vessel"
+               value="{{ user.vessel if user.vessel else '' }}"
+               placeholder="Insert Vessel Name"
+               class="search-bar"
+               oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'').toUpperCase()"
+               required>
+
+        
+        <input type="text"
+               name="license_no"
+               value="{{ user.license_no if user.license_no else '' }}"
+               placeholder="Insert License Number"
+               class="search-bar"
+               required>
+
+        <p><strong>Total Batches:</strong> {{ stats.total_batches }}</p>
+        <p><strong>Total Quantity Caught:</strong> {{ stats.total_quantity }}</p>
+
+        <br>
+
+        <button type="submit" class="action-btn">
+            Save Profile
+        </button>
+
+        <button type="button" class="delete-btn" onclick="cancelEdit()">
+            Cancel
+        </button>
+
+    </div>
+
+    {% elif user.role == 'Processor' %}
+
+<div class="view-mode" {% if edit_mode %}style="display:none;"{% endif %}>
+
+    <p>
+    <strong>Processor ID:</strong>
+    {% if user.processor_id %}
+        {{ user.processor_id }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Company:</strong>
+    {% if user.company %}
+        {{ user.company }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Facility Location:</strong>
+    {% if user.facility_location %}
+        {{ user.facility_location }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>License Number:</strong>
+    {% if user.license_no %}
+        {{ user.license_no }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+    <p><strong>Batches Processed:</strong> {{ stats.batches_processed }}</p>
+
+    <br>
+
+    
+    <button type="button" class="action-btn" onclick="enableEdit()">
+        Edit Profile
+    </button>
+    
+
+
+</div>
+
+<div class="edit-mode" {% if edit_mode %}style="display:block;"{% else %}style="display:none;"{% endif %}>
+
+    
+    <input type="text"
+       name="processor_id"
+       value="{{ user.processor_id if user.processor_id else '' }}"
+       placeholder="Insert Processor ID"
+       class="search-bar"
+       {% if user.processor_id and not edit_mode %}readonly{% endif %}
+       required>
+
+    
+    <input type="text"
+           name="company"
+           value="{{ user.company if user.company else '' }}"
+           placeholder="Insert Company Name"
+           class="search-bar"
+           oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'').toUpperCase()"
+           required>
+
+    
+    <input type="text"
+           name="facility_location"
+           value="{{ user.facility_location if user.facility_location else '' }}"
+           placeholder="Insert Facility Location"
+           class="search-bar"
+           oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'').toUpperCase()"
+           required>
+
+    
+    <input type="text"
+           name="license_no"
+           value="{{ user.license_no if user.license_no else '' }}"
+           placeholder="Insert License Number"
+           class="search-bar"
+           required>
+
+    <br>
+
+    <button type="submit" class="action-btn">
+        Save Profile
+    </button>
+
+    <button type="button" class="delete-btn" onclick="cancelEdit()">
+        Cancel
+    </button>
+
+</div>
+
+    {% elif user.role == 'Transporter' %}
+
+<div class="view-mode" {% if edit_mode %}style="display:none;"{% endif %}>
+
+    <p>
+    <strong>Transporter ID:</strong>
+    {% if user.transporter_id %}
+        {{ user.transporter_id }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Company:</strong>
+    {% if user.company %}
+        {{ user.company }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Vehicle:</strong>
+    {% if user.vehicle %}
+        {{ user.vehicle }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Driver Name:</strong>
+    {% if user.driver_name %}
+        {{ user.driver_name }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+    <p><strong>Deliveries Completed:</strong> {{ stats.deliveries_completed }}</p>
+    <p><strong>Active Deliveries:</strong> {{ stats.active_deliveries }}</p>
+
+    <br>
+
+    
+    <button type="button" class="action-btn" onclick="enableEdit()">
+        Edit Profile
+    </button>
+    
+
+    
+
+</div>
+
+<div class="edit-mode" {% if edit_mode %}style="display:block;"{% else %}style="display:none;"{% endif %}>
+
+    
+    <input type="text"
+       name="transporter_id"
+       value="{{ user.transporter_id if user.transporter_id else '' }}"
+       placeholder="Insert Transporter ID"
+       class="search-bar"
+       {% if user.transporter_id and not edit_mode %}readonly{% endif %}
+       required>
+
+    
+    <input type="text"
+       name="company"
+       value="{{ user.company if user.company else '' }}"
+       placeholder="Insert Company Name"
+       class="search-bar"
+       oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'').toUpperCase()"
+       required>
+    
+    <input type="text"
+       name="vehicle"
+       value="{{ user.vehicle if user.vehicle else '' }}"
+       placeholder="Insert Vehicle Number"
+       class="search-bar"
+       oninput="this.value=this.value.replace(/[^A-Za-z0-9]/g,'').toUpperCase()"
+       required>
+
+    
+    <input type="text"
+       name="driver_name"
+       value="{{ user.driver_name if user.driver_name else '' }}"
+       placeholder="Insert Driver Name"
+       class="search-bar"
+       oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'').toUpperCase()"
+       required>
+
+    <br>
+
+    <button type="submit" class="action-btn">
+        Save Profile
+    </button>
+
+    <button type="button" class="delete-btn" onclick="cancelEdit()">
+        Cancel
+    </button>
+
+</div>
+
+{% elif user.role == 'Retailer' %}
+
+<div class="view-mode" {% if edit_mode %}style="display:none;"{% endif %}>
+
+    <p>
+    <strong>Retailer ID:</strong>
+    {% if user.retailer_id %}
+        {{ user.retailer_id }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Company:</strong>
+    {% if user.company %}
+        {{ user.company }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p>
+    <strong>Outlet Location:</strong>
+    {% if user.outlet_location %}
+        {{ user.outlet_location }}
+    {% else %}
+        <span style="color:red; font-weight:bold;">None</span>
+    {% endif %}
+</p>
+
+<p><strong>Available Stock:</strong> {{ stats.stock_available }}</p>
+
+<p><strong>Total Batches Sold:</strong> {{ stats.total_sold }}</p>
+
+    <br>
+
+    
+<button type="button" class="action-btn" onclick="enableEdit()">
+    Edit Profile
+</button>
+
+
+</div>
+
+<div class="edit-mode" {% if edit_mode %}style="display:block;"{% else %}style="display:none;"{% endif %}>
+
+    <input type="text"
+       name="retailer_id"
+       value="{{ user.retailer_id if user.retailer_id else '' }}"
+       placeholder="Insert Retailer ID"
+       class="search-bar"
+       {% if user.retailer_id and not edit_mode %}readonly{% endif %}
+       required>
+
+    <input type="text"
+           name="company"
+           value="{{ user.company if user.company else '' }}"
+           placeholder="Insert Company Name"
+           class="search-bar"
+           oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'').toUpperCase()"
+           required>
+
+    <input type="text"
+           name="outlet_location"
+           value="{{ user.outlet_location if user.outlet_location else '' }}"
+           placeholder="Insert Outlet Location"
+           class="search-bar"
+           oninput="this.value=this.value.replace(/[^A-Za-z ]/g,'').toUpperCase()"
+           required>
+
+    <br>
+
+    <button type="submit" class="action-btn">
+        Save Profile
+    </button>
+
+    <button type="button" class="delete-btn" onclick="cancelEdit()">
+        Cancel
+    </button>
+
+</div>
+
+{% elif user.role == 'Admin' %}
+
+<div class="admin-profile-box">
+
+    <div class="admin-avatar">
+        A
+    </div>
+
+    <div class="admin-details">
+
+        <h2>FLISHY Administrator</h2>
+
+        <p><strong>Email:</strong> admin@flishy.com</p>
+
+        <p><strong>Role:</strong> Administrator</p>
+
+        <p><strong>Position:</strong> System Administrator</p>
+
+        <p><strong>Users Managed:</strong>
+            {{ stats.total_users }}
+        </p>
+
+        <p><strong>Batches Managed:</strong>
+            {{ stats.total_batches }}
+        </p>
+
+        <p><strong>Access Level:</strong>
+            Full System Access
+        </p>
+
+    </div>
+
+</div>
+
+    {% endif %}
+
+    
+
+</form>
+
+</div>
+
+
+
+</main>
+</div>
+
+<script>
+function enableEdit() {
+    document.querySelector(".view-mode").style.display = "none";
+    document.querySelector(".edit-mode").style.display = "block";
+
+    const editOnly = document.querySelector(".edit-only");
+    if (editOnly) {
+        editOnly.style.display = "block";
+    }
+}
+
+function cancelEdit() {
+    document.querySelector(".view-mode").style.display = "block";
+    document.querySelector(".edit-mode").style.display = "none";
+
+    const editOnly = document.querySelector(".edit-only");
+    if (editOnly) {
+        editOnly.style.display = "none";
+    }
+}
+
+window.onload = function() {
+    const editOnly = document.querySelector(".edit-only");
+    if (editOnly) {
+        editOnly.style.display = "none";
+    }
+}
+</script>
+
+<script>
+document.querySelectorAll(".search-bar").forEach(input => {
+    input.addEventListener("input", function() {
+        this.value = this.value.toUpperCase();
+    });
+});
+</script>
+
+</body>
+</html>

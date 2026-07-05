@@ -1,0 +1,153 @@
+ytbaksian@gmail.com -- FISHERMAN
+1234 
+
+sinehaanehaa2003@gmail.com -- consumer
+1234 
+
+neiaaverde@gmail.com -- processor
+1234
+
+sara1234@gmail.com -- transporter
+1234
+
+Fisherman created batch as Caught
+Processor changed it to Processing
+Transporter changed it to In Transit
+Transporter changed it to Delivered
+
+.\venv\bin\activate
+388152
+
+
+
+
+1. Tamper detection alert ⭐⭐⭐⭐⭐
+
+If database data changes manually:
+
+Record Tampered
+Hash mismatch detected
+
+You already have verification page, but make it show red warning banner automatically.
+
+Example:
+
+⚠ Data integrity compromised
+Blockchain record does not match local database
+2. Blockchain explorer link ⭐⭐⭐⭐⭐
+
+Current:
+
+Blockchain Transaction:
+0x4c0b...
+
+Make it clickable:
+
+View on Sepolia Explorer
+
+Open:
+
+https://sepolia.etherscan.io/tx/TX_HASH
+
+This is VERY nice during presentation.
+
+3. Role restriction ⭐⭐⭐⭐⭐
+
+Example:
+
+Fisherman
+
+Add batch
+Delete own batch
+
+Processor
+
+Update status only
+
+Transport
+
+Update location
+
+Consumer
+
+View only
+
+Good for cybersecurity + access control marks.
+
+4. Live chain verification button ⭐⭐⭐⭐
+
+Add button:
+
+Verify Blockchain Record
+
+Press →
+
+Database hash
+VS
+Blockchain hash
+
+Result:
+
+Verified
+
+or
+
+Tampered
+5. Blockchain history timeline ⭐⭐⭐⭐
+
+Show:
+
+19/05/2026
+Batch created
+
+20/05/2026
+Status changed to Processing
+
+21/05/2026
+Moved to Transport
+
+Use your audit table + blockchain updates.
+
+6. Export report ⭐⭐⭐⭐
+
+Button:
+
+Export Traceability Report
+
+PDF contains:
+
+Batch info
+QR
+Wallet
+Tx hash
+Timestamp
+Verification status
+History
+
+Very useful for FYP demo.
+
+Optional (nice but not necessary)
+
+⬜ MetaMask login
+⬜ Real sensor ESP32
+⬜ Gas usage display
+⬜ Block number display
+⬜ Live map tracking
+
+
+
+
+.\venv\bin\activate  
+python app.py 
+
+
+
+cd C:\Users\sineh\flishy-blockchain
+truffle migrate --reset       
+truffle console       
+const contract = await IoTDataIntegrity.deployed()
+await contract.getRecord(0)
+(await Promise.all([...Array((await contract.getTotalRecords()).toNumber()).keys()].map(i => contract.getRecord(i))))
+.exit
+
+

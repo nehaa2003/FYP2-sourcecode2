@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Transport Status</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body class="transport-status-page">
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+<main class="dashboard-main">
+
+<div class="page-header">
+    <h1>Transport Status</h1>
+    <p>Update seafood transport progress step by step</p>
+</div>
+
+{% if profile_incomplete %}
+<div class="alert-box danger-alert">
+    ⚠ Please complete your transporter profile before starting transport updates.
+</div>
+{% endif %}
+
+{% if profile_incomplete %}
+<a href="/profile" class="action-btn complete-profile-btn">
+    Complete Profile First
+</a>
+{% endif %}
+
+<input type="text"
+       id="transportSearch"
+       class="search-bar"
+       placeholder="Search by FLISHY ID..."
+       onkeyup="searchTransportBatch()">
+
+{% for batch in batches %}
+
+
+
+
+<div class="parcel-card transport-card-search">
+
+    <div class="parcel-header">
+    <h2>{{ batch.batch_id }}</h2>
+    <span>{{ batch.fish_type }}</span>
+
+    {% if batch.handled_by_transporter %}
+    <p style="margin-top:8px;font-weight:bold;">
+        HANDLED BY {{ batch.handled_by_transporter }}
+    </p>
+    {% endif %}
+</div>
+
+<div class="transport-monitor-card">
+
+    <div class="monitor-header">
+        <div>
+            <h2>Live Monitoring</h2>
+            <p>Real-time cold-chain and GPS tracking</p>
+        </div>
+
+        
+
+        {% if profile_incomplete %}
+
+<button class="monitor-btn disabled-btn" disabled>
+    Complete Profile First
+</button>
+
+{% else %}
+
+<a href="/batch_location/{{ batch.batch_id }}" class="monitor-btn">
+    Start / View Live Location
+</a>
+
+{% endif %}
+    </div>
+
+    <div class="monitor-grid">
+
+        <div class="monitor-box">
+            <span>Temperature</span>
+            <h3>{{ batch.temperature or "No data" }} °C</h3>
+        </div>
+
+        <div class="monitor-box">
+            <span>Humidity</span>
+            <h3>{{ batch.humidity or "No data" }} %</h3>
+        </div>
+
+        <div class="monitor-box">
+            <span>GPS Location</span>
+            <h3>{{ batch.gps_location or "No GPS" }}</h3>
+        </div>
+
+        <div class="monitor-box">
+            <span>Cold Chain Status</span>
+
+            {% if batch.cold_chain_status == "Critical" %}
+                <h3 class="status-critical">Critical</h3>
+            {% elif batch.cold_chain_status == "Warning" %}
+                <h3 class="status-warning">Warning</h3>
+            {% elif batch.cold_chain_status == "Safe" %}
+                <h3 class="status-safe">Safe</h3>
+            {% else %}
+                <h3 class="status-empty">No data</h3>
+            {% endif %}
+        </div>
+
+    </div>
+
+    {% if batch.reason %}
+    <div class="monitor-reason">
+        <strong>Reason:</strong>
+        <p>{{ batch.reason }}</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<br></br>
+
+    <div class="parcel-timeline">
+
+        {% for step in transport_steps %}
+
+        {% set step_no = loop.index %}
+
+        <div class="parcel-step">
+
+            {% if batch.transport_step >= step_no %}
+                <div class="step-circle completed">✓</div>
+            {% else %}
+                <div class="step-circle"></div>
+            {% endif %}
+
+            <div>
+                <h4>{{ step }}</h4>
+
+                {% if batch.transport_step >= step_no %}
+                    <p>Completed</p>
+                {% elif batch.transport_step + 1 == step_no %}
+
+{% if batch.handled_by_transporter
+      and batch.handled_by_transporter != current_user %}
+
+<p class="locked-text">Locked</p>
+
+{% else %}
+
+{% if profile_incomplete %}
+
+<button type="button" class="action-btn disabled-btn" disabled>
+    Complete Profile First
+</button>
+
+{% elif not batch.tracking_active %}
+
+<button type="button" class="action-btn disabled-btn" disabled>
+    Start Live Location First
+</button>
+
+{% else %}
+
+<form method="POST" action="/complete_transport_step/{{ batch.batch_id }}">
+    <button type="submit" class="action-btn">
+        Done
+    </button>
+</form>
+
+{% endif %}
+
+{% endif %}
+
+{% else %}
+                    <p class="locked-text">Waiting</p>
+                {% endif %}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <button class="delete-btn">
+        Request Edit from Admin
+    </button>
+
+</div>
+
+{% endfor %}
+
+</main>
+</div>
+
+<script>
+function searchTransportBatch() {
+    let input = document.getElementById("transportSearch").value.toUpperCase();
+    let cards = document.querySelectorAll(".transport-card-search");
+
+    cards.forEach(function(card) {
+        let text = card.innerText.toUpperCase();
+
+        if (text.includes(input)) {
+            card.style.display = "block";
+        } else {
+            card.style.display = "none";
+        }
+    });
+}
+</script>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+let liveBatchMaps = {};
+
+
+function updateMiniMaps(){
+    Object.keys(liveBatchMaps).forEach(batchId => {
+        fetch("/api/live_gps/" + batchId)
+        .then(response => response.json())
+        .then(data => {
+            let lat = data.latitude;
+            let lng = data.longitude;
+
+            liveBatchMaps[batchId].marker.setLatLng([lat, lng]);
+            liveBatchMaps[batchId].map.setView([lat, lng], 15);
+        });
+    });
+}
+
+</script>
+
+</body>
+</html>

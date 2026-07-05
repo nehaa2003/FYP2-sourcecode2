@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Edit Batch - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+    {% include 'sidebar.html' %}
+
+    <main class="dashboard-main">
+        <div class="page-card">
+            <h1>Edit Fish Batch</h1>
+
+            <form method="POST" class="batch-form">
+                <input type="text" value="{{ batch[1] }}" readonly>
+
+                <input type="text" name="fish_type" value="{{ batch[2] }}" required>
+
+                <input type="date" name="catch_date" value="{{ batch[3] }}" required>
+
+                <input type="text" name="catch_location" value="{{ batch[4] }}" required>
+
+                <input type="number" name="quantity" value="{{ batch[5] }}" min="1" required>
+
+                <button type="submit">Save Changes</button>
+            </form>
+        </div>
+    </main>
+
+</div>
+
+</body>
+</html>

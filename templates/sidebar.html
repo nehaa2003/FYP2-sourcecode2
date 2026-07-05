@@ -1,0 +1,62 @@
+<aside class="sidebar {% if session['role'] == 'Admin' %}admin-sidebar{% endif %}">
+    <div class="sidebar-logo">FLISHY</div>
+
+    <ul class="sidebar-menu">
+
+        <li><a href="/dashboard">Dashboard</a></li>
+
+        {% if session['role'] == 'Fisherman' %}
+        <li><a href="/add_batch">Add Fish Batch</a></li>
+        {% endif %}
+
+        {% if session['role'] == 'Fisherman' %}
+        <li><a href="/my_batches">My Fish Batches</a></li>
+        {% endif %}
+
+        {% if session['role'] == 'Transporter' %}
+        <li><a href="/transport_status">Transport Status</a></li>
+        {% endif %}
+
+        {% if session['role'] == 'Processor' %}
+        <li><a href="/processor_status">Processor Status</a></li>
+        {% endif %}
+
+      {% if session['role'] == 'Retailer' %}
+<li>
+    <a href="{{ url_for('retailer_status') }}">
+        Retail Status
+    </a>
+</li>
+{% endif %}
+
+        <li><a href="/traceability">Traceability</a></li>
+        <li><a href="/iot_data">IoT Data</a></li>
+        <li><a href="/alerts">Alerts</a></li>
+
+        {% if session['role'] == 'Admin' %}
+<li><a href="/manage_batches">Manage Batches</a></li>
+{% endif %}
+        
+
+        {% if session['role'] == 'Admin' %}
+        <li><a href="/blockchain_audit">Blockchain Audit</a></li>
+        {% endif %}
+
+        {% if session['role'] == 'Admin' %}
+        <li><a href="/manage_users">Manage Users</a></li>
+        {% endif %}
+
+        {% if session['role'] == 'Admin' %}
+<li><a href="/edit_requests">Edit Requests</a></li>
+{% endif %}
+
+        {% if session['role'] == 'Admin' %}
+        <li><a href="/unsuspend_requests">Unsuspend Requests</a></li>
+        {% endif %}
+
+        <li><a href="/profile">Profile</a></li>
+
+        <li><a href="/logout">Logout</a></li>
+
+    </ul>
+</aside>

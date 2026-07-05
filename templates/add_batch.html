@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Fish Batch - FLISHY</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+</head>
+<body>
+
+<div class="dashboard-layout">
+
+{% include 'sidebar.html' %}
+
+    <main class="dashboard-main">
+        <div class="page-card">
+    <h1>Add Fish Batch</h1>
+
+    {% if profile_incomplete %}
+    <div class="alert-box danger-alert">
+        ⚠ Please complete your fisherman profile before creating a batch.
+    </div>
+    {% endif %}
+
+    <form method="POST" class="batch-form" enctype="multipart/form-data">
+
+                <input type="text" name="batch_id" value="{{ batch_id }}" readonly class="glass-input readonly-field">
+                <input type="text" value="Caught" readonly class="readonly-field">
+                <input type="hidden" name="status" value="Caught">
+                <select name="fish_type" required>
+
+                    
+
+<option value="">
+Select Fish Type
+</option>
+
+<optgroup label="A - Common Marine Fish">
+
+<option value="A600 - Mackerel">
+A600 - Mackerel
+</option>
+
+<option value="A601 - Spanish Mackerel">
+A601 - Spanish Mackerel
+</option>
+
+<option value="A602 - Yellowstripe Scad">
+A602 - Yellowstripe Scad
+</option>
+
+<option value="A603 - Torpedo Scad">
+A603 - Torpedo Scad
+</option>
+
+<option value="A604 - Sardine">
+A604 - Sardine
+</option>
+
+<option value="A605 - Anchovy">
+A605 - Anchovy
+</option>
+
+<option value="A606 - Red Snapper">
+A606 - Red Snapper
+</option>
+
+<option value="A607 - Golden Snapper">
+A607 - Golden Snapper
+</option>
+
+<option value="A608 - Sea Bass (Barramundi)">
+A608 - Sea Bass (Barramundi)
+</option>
+
+<option value="A609 - Grouper">
+A609 - Grouper
+</option>
+
+<option value="A610 - White Pomfret">
+A610 - White Pomfret
+</option>
+
+<option value="A611 - Black Pomfret">
+A611 - Black Pomfret
+</option>
+
+<option value="A612 - Golden Pomfret">
+A612 - Golden Pomfret
+</option>
+
+<option value="A613 - Pomfret">
+A613 - Pomfret
+</option>
+
+<option value="A614 - Stingray">
+A614 - Stingray
+</option>
+
+<option value="A615 - Threadfin">
+A615 - Threadfin
+</option>
+
+<option value="A616 - Threadfin Salmon">
+A616 - Threadfin Salmon
+</option>
+
+<option value="A617 - Queenfish">
+A617 - Queenfish
+</option>
+
+<option value="A618 - Tuna">
+A618 - Tuna
+</option>
+
+<option value="A619 - Longtail Tuna">
+A619 - Longtail Tuna
+</option>
+
+<option value="A620 - Bluefin Tuna">
+A620 - Bluefin Tuna
+</option>
+
+<option value="A621 - Herring">
+A621 - Herring
+</option>
+
+<option value="A622 - Threadfin Bream">
+A622 - Threadfin Bream
+</option>
+
+<option value="A623 - Sea Catfish">
+A623 - Sea Catfish
+</option>
+
+<option value="A624 - Needlefish">
+A624 - Needlefish
+</option>
+
+<option value="A625 - Mullet">
+A625 - Mullet
+</option>
+
+<option value="A626 - Milkfish">
+A626 - Milkfish
+</option>
+
+<option value="A627 - Shark">
+A627 - Shark
+</option>
+
+<option value="A628 - Salmon">
+A628 - Salmon
+</option>
+
+<option value="A629 - Cod">
+A629 - Cod
+</option>
+
+<option value="A630 - Halibut">
+A630 - Halibut
+</option>
+
+<option value="A631 - Dory">
+A631 - Dory
+</option>
+
+<option value="A632 - Tiger Grouper">
+A632 - Tiger Grouper
+</option>
+
+<option value="A633 - Dragon Grouper">
+A633 - Dragon Grouper
+</option>
+
+<option value="A634 - Red Grouper">
+A634 - Red Grouper
+</option>
+
+</optgroup>
+
+<optgroup label="B - Premium / Export Seafood">
+
+<option value="B635 - Bluefin Tuna">
+B635 - Bluefin Tuna
+</option>
+
+<option value="B636 - Salmon">
+B636 - Salmon
+</option>
+
+<option value="B637 - Cod">
+B637 - Cod
+</option>
+
+<option value="B638 - Tiger Grouper">
+B638 - Tiger Grouper
+</option>
+
+<option value="B639 - Dragon Grouper">
+B639 - Dragon Grouper
+</option>
+
+<option value="B640 - Red Grouper">
+B640 - Red Grouper
+</option>
+
+<option value="B641 - Golden Pomfret">
+B641 - Golden Pomfret
+</option>
+
+<option value="B642 - White Pomfret">
+B642 - White Pomfret
+</option>
+
+</optgroup>
+
+<optgroup label="C - Aquaculture Marine Species">
+
+<option value="C643 - Sea Bass (Barramundi)">
+C643 - Sea Bass (Barramundi)
+</option>
+
+<option value="C644 - Grouper">
+C644 - Grouper
+</option>
+
+<option value="C645 - Milkfish">
+C645 - Milkfish
+</option>
+
+<option value="C646 - Pomfret">
+C646 - Pomfret
+</option>
+
+</optgroup>
+
+<optgroup label="D - High Value Seafood">
+
+<option value="D647 - Bluefin Tuna">
+D647 - Bluefin Tuna
+</option>
+
+<option value="D648 - Salmon">
+D648 - Salmon
+</option>
+
+<option value="D649 - Cod">
+D649 - Cod
+</option>
+
+<option value="D650 - Tiger Grouper">
+D650 - Tiger Grouper
+</option>
+
+<option value="D651 - Dragon Grouper">
+D651 - Dragon Grouper
+</option>
+
+<option value="D652 - Red Grouper">
+D652 - Red Grouper
+</option>
+
+</optgroup>
+
+<optgroup label="E - Main FLISHY Tracking Species">
+
+<option value="E653 - Mackerel">
+E653 - Mackerel
+</option>
+
+<option value="E654 - Tuna">
+E654 - Tuna
+</option>
+
+<option value="E655 - Sea Bass">
+E655 - Sea Bass
+</option>
+
+<option value="E656 - Grouper">
+E656 - Grouper
+</option>
+
+<option value="E657 - Red Snapper">
+E657 - Red Snapper
+</option>
+
+<option value="E658 - Pomfret">
+E658 - Pomfret
+</option>
+
+<option value="E659 - Stingray">
+E659 - Stingray
+</option>
+
+<option value="E660 - Sardine">
+E660 - Sardine
+</option>
+
+<option value="E661 - Anchovy">
+E661 - Anchovy
+</option>
+
+<option value="E662 - Threadfin">
+E662 - Threadfin
+</option>
+
+<option value="E663 - Milkfish">
+E663 - Milkfish
+</option>
+
+</optgroup>
+
+
+</select>
+<div class="form-group">
+    <select name="catch_method" required>
+        <option value="">Select Catch Method</option>
+        <option value="Hook and Line">Hook and Line</option>
+        <option value="Gill Net">Gill Net</option>
+        <option value="Trawl Net">Trawl Net</option>
+        <option value="Longline">Longline</option>
+        <option value="Purse Seine">Purse Seine</option>
+    </select>
+</div>
+<div class="date-wrapper">
+
+<input
+type="text"
+name="catch_date"
+id="catchDate"
+placeholder="Select Catch Date"
+required
+>
+
+</div>
+
+
+
+<input type="number" name="quantity" placeholder="Quantity" min="1" required>
+
+<div class="form-group">
+    <input type="text" name="fishing_vessel" placeholder="Insert Fishing Vessel" required>
+</div>
+                <input type="text"
+       id="catch_location"
+       name="catch_location"
+       placeholder="Catch Location"
+       readonly
+       required>
+
+<input type="text" id="latitude" name="latitude" required class="hidden-required">
+<input type="text" id="longitude" name="longitude" required class="hidden-required">
+
+<div class="location-wrapper">
+    <button type="button"
+            onclick="getLocation()"
+            class="location-btn">
+        Get Current Location
+    </button>
+</div>
+
+
+
+<div class="form-group">
+
+    <button type="button" id="startCamera" class="camera-btn">
+        Capture Fish Image
+    </button>
+
+    <video id="video" width="420" height="300" autoplay
+           style="display:none; margin-top:15px; border-radius:15px;">
+    </video>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <button type="button" id="captureBtn" class="cameracapt-btn"
+            style="display:none; margin-top:10px;">
+        Capture Fish Condition
+    </button>
+
+    <img id="preview"
+         style="display:none; width:250px; margin-top:15px; border-radius:15px;">
+
+    <input type="hidden" name="captured_image" id="captured_image" required>
+
+    <p id="cameraMessage" style="color:#22c55e; font-weight:bold;"></p>
+</div>
+                
+               
+
+                <button type="submit" class="action-btn">
+    Save Batch
+</button>
+            </form>
+
+            <p>{{ message }}</p>
+
+            {% if session['role'] in ['Transporter', 'Admin'] %}
+<div class="transport-status-card">
+    <h3>Transport Status Update</h3>
+
+    <div class="glass-toggle-group">
+        <button class="glass-toggle">Packing & Preparing</button>
+        <button class="glass-toggle">Transporting</button>
+        <button class="glass-toggle">Arrived at Distribution Center</button>
+    </div>
+</div>
+{% endif %}
+        </div>
+    </main>
+
+
+</div>
+
+
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
+<script>
+flatpickr("#catchDate", {
+    dateFormat: "Y-m-d",
+    altInput: true,
+    altFormat: "F j, Y",
+    altInputClass: "glass-date",
+
+    monthSelectorType: "dropdown",
+
+    enableTime: false,
+
+    onReady: function(selectedDates, dateStr, instance) {
+        instance.currentYearElement.removeAttribute("readonly");
+    }
+});
+</script>
+
+<script>
+    const toggleButtons = document.querySelectorAll(".glass-toggle");
+
+    toggleButtons.forEach(button => {
+        button.addEventListener("click", function () {
+            toggleButtons.forEach(btn => btn.classList.remove("active"));
+            this.classList.add("active");
+        });
+    });
+</script>
+
+<script>
+async function getLocation() {
+
+    if (!navigator.geolocation) {
+        alert("Geolocation not supported.");
+        return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+        async function(position) {
+
+            let lat = position.coords.latitude;
+            let lng = position.coords.longitude;
+
+            document.getElementById("latitude").value = lat;
+            document.getElementById("longitude").value = lng;
+
+            let response = await fetch(
+                `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+            );
+
+            let data = await response.json();
+
+            document.getElementById("catch_location").value =
+                data.display_name;
+
+        }
+    );
+}
+</script>
+<script>
+const startCameraBtn = document.getElementById("startCamera");
+const captureBtn = document.getElementById("captureBtn");
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const preview = document.getElementById("preview");
+const capturedImageInput = document.getElementById("captured_image");
+const cameraMessage = document.getElementById("cameraMessage");
+
+startCameraBtn.addEventListener("click", async function () {
+    const stream = await navigator.mediaDevices.getUserMedia({
+        video: true
+    });
+
+    video.srcObject = stream;
+    video.style.display = "block";
+    captureBtn.style.display = "inline-block";
+    cameraMessage.innerText = "Live camera opened. Capture before saving.";
+});
+
+captureBtn.addEventListener("click", function () {
+    canvas.width = 320;
+    canvas.height = 240;
+
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0, 320, 240);
+
+    const imageData = canvas.toDataURL("image/jpeg", 0.25);
+
+    capturedImageInput.value = imageData;
+    preview.src = imageData;
+    preview.style.display = "block";
+
+    console.log("Captured image size:", imageData.length);
+
+    cameraMessage.innerText = "Fish image captured successfully.";
+});
+</script>
+
+</body>
+</html>
